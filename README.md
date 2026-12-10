@@ -32,7 +32,7 @@ This library offers efficient barcode scanning in pure Python environments, with
 
 ### Python Versions
 
-Python 3.11 - 3.14
+Python 3.12 - 3.15
 
 ---
 
