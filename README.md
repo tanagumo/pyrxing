@@ -8,7 +8,7 @@ This library offers efficient barcode scanning in pure Python environments, with
 
 ## 🚀 Features
 
-* ⚡ **High performance**: Powered by zxing-cpp 0.5.3 C++ library through optimized Rust bindings with excellent barcode detection performance
+* ⚡ **High performance**: Powered by the zxing-cpp 3.2.2 C++ library through optimized Rust bindings with excellent barcode detection performance
 * 🐍 **Python-native API**: Simple interface with just two functions: `read_barcode` and `read_barcodes`
 * 🔢 **NumPy and OpenCV support**: Decode `uint8` image arrays directly, including non-contiguous views
 * 📦 **No system dependencies**: No need for zbar, JRE, or any external libraries
@@ -50,72 +50,126 @@ pip install pyrxing
 
 ## 📊 Performance
 
-pyrxing delivers competitive performance across a comprehensive range of barcode formats, matching or exceeding the official zxing-cpp Python bindings:
+pyrxing is compared with the official zxing-cpp Python bindings on 20 barcode images. Both bundle the same zxing-cpp 3.2.2 C++ core.
 
 **Performance Summary:**
-- **Single detection**: Comparable performance with zxing-cpp (between 2% slower and 28% faster)
-- **Multiple detection**: Faster than zxing-cpp on every format (up to 11%)
-- **Overall**: pyrxing leads on 39 of the 40 measurements
+- **Decode** (grayscale image already in memory): `read_barcode()` is about 5–16% faster than zxing-cpp, and `read_barcodes()` ranges from on par to 8% faster
+- **End to end with Pillow** (both load the file through Pillow): 2–22% faster for `read_barcode()`, 1–12% for `read_barcodes()`
+- **End to end from a path** (pyrxing loads the file itself, zxing-cpp through Pillow): 17–58% faster for `read_barcode()`, 4–24% for `read_barcodes()`
 
-### Benchmark Results (μs per decode)
+Differences of a few percent are within the run-to-run variation, which reached about 3 percentage points.
 
-#### `read_barcode()` - Single Barcode Detection
+### Benchmark Results (μs per call)
 
-| Format      | pyrxing | zxing-cpp | Difference |
-|-------------|---------|-----------|------------|
-| Micro QR    | 47.5    | 50.1      | **5% faster** |
-| rMQR        | 50.7    | 54.3      | **7% faster** |
-| Aztec       | 55.9    | 60.7      | **8% faster** |
-| DataBar Ltd.| 190.9   | 194.3     | **2% faster** |
-| QR Code     | 192.2   | 202.6     | **5% faster** |
-| DataBar     | 197.9   | 200.8     | **1% faster** |
-| Data Matrix | 198.0   | 273.1     | **28% faster** |
-| Code 93     | 277.4   | 284.8     | **3% faster** |
-| DX Film Edge| 305.0   | 337.3     | **10% faster** |
-| PDF417      | 337.5   | 370.6     | **9% faster** |
-| ITF         | 342.7   | 403.9     | **15% faster** |
-| DataBar Exp.| 387.7   | 379.7     | 2% slower |
-| Codabar     | 418.8   | 478.1     | **12% faster** |
-| UPC-E       | 542.9   | 660.2     | **18% faster** |
-| EAN-8       | 851.3   | 1033.1    | **18% faster** |
-| MaxiCode    | 984.0   | 1109.4    | **11% faster** |
-| Code 39     | 1052.8  | 1242.5    | **15% faster** |
-| EAN-13      | 1108.1  | 1338.5    | **17% faster** |
-| UPC-A       | 1118.4  | 1350.5    | **17% faster** |
-| Code 128    | 2203.8  | 2591.3    | **15% faster** |
+"Decode" excludes image loading and color conversion. "End to end" measures from a file name to the result, so it also reflects how fast the image is loaded and converted.
 
-#### `read_barcodes()` - Multiple Barcode Detection
+#### Decode: `read_barcode()`
 
-| Format      | pyrxing | zxing-cpp | Difference |
-|-------------|---------|-----------|------------|
-| Micro QR    | 298.1   | 299.6     | **1% faster** |
-| rMQR        | 331.5   | 332.4     | **0% faster** |
-| Aztec       | 390.7   | 402.4     | **3% faster** |
-| DataBar Ltd.| 532.1   | 537.5     | **1% faster** |
-| DataBar     | 544.4   | 548.9     | **1% faster** |
-| Data Matrix | 666.0   | 746.5     | **11% faster** |
-| PDF417      | 713.5   | 745.7     | **4% faster** |
-| Code 93     | 767.4   | 777.0     | **1% faster** |
-| ITF         | 826.2   | 892.8     | **7% faster** |
-| Codabar     | 1017.2  | 1081.4    | **6% faster** |
-| DataBar Exp.| 1137.0  | 1149.2    | **1% faster** |
-| DX Film Edge| 1260.6  | 1321.0    | **5% faster** |
-| QR Code     | 1298.9  | 1308.1    | **1% faster** |
-| UPC-E       | 1364.5  | 1490.9    | **8% faster** |
-| EAN-8       | 1789.6  | 1968.2    | **9% faster** |
-| MaxiCode    | 1946.3  | 2068.9    | **6% faster** |
-| Code 39     | 2291.9  | 2476.1    | **7% faster** |
-| UPC-A       | 3055.7  | 3299.7    | **7% faster** |
-| EAN-13      | 3147.5  | 3389.3    | **7% faster** |
-| Code 128    | 5925.8  | 6291.1    | **6% faster** |
+| Format | pyrxing | zxing-cpp | Difference |
+|---|--:|--:|--:|
+| Data Matrix | 17.7 | 20.5 | **13.6% faster** |
+| DX Film Edge | 34.7 | 38.0 | **8.7% faster** |
+| Micro QR | 39.0 | 41.1 | **5.2% faster** |
+| Aztec | 39.2 | 43.0 | **8.8% faster** |
+| rMQR | 43.1 | 45.6 | **5.5% faster** |
+| QR Code | 47.8 | 53.2 | **10.3% faster** |
+| DataBar | 80.8 | 93.2 | **13.3% faster** |
+| DataBar Ltd. | 83.0 | 96.5 | **13.9% faster** |
+| PDF417 | 112.8 | 126.4 | **10.8% faster** |
+| Code 93 | 125.5 | 146.6 | **14.4% faster** |
+| ITF | 132.1 | 149.7 | **11.8% faster** |
+| Codabar | 164.5 | 187.5 | **12.2% faster** |
+| UPC-E | 177.6 | 198.4 | **10.5% faster** |
+| DataBar Exp. | 192.2 | 224.2 | **14.3% faster** |
+| MaxiCode | 254.7 | 268.2 | **5.0% faster** |
+| EAN-8 | 273.8 | 311.3 | **12.0% faster** |
+| EAN-13 | 375.3 | 426.3 | **12.0% faster** |
+| UPC-A | 382.1 | 430.1 | **11.2% faster** |
+| Code 39 | 392.5 | 468.0 | **16.1% faster** |
+| Code 128 | 823.3 | 969.8 | **15.1% faster** |
+
+#### Decode: `read_barcodes()`
+
+| Format | pyrxing | zxing-cpp | Difference |
+|---|--:|--:|--:|
+| DX Film Edge | 132.6 | 135.0 | **1.8% faster** |
+| Micro QR | 172.3 | 175.1 | **1.6% faster** |
+| Aztec | 180.2 | 188.1 | **4.2% faster** |
+| Data Matrix | 271.0 | 272.1 | **0.4% faster** |
+| DataBar | 274.8 | 292.4 | **6.0% faster** |
+| rMQR | 277.0 | 284.7 | **2.7% faster** |
+| DataBar Ltd. | 281.1 | 299.4 | **6.1% faster** |
+| PDF417 | 325.6 | 335.8 | **3.0% faster** |
+| Code 93 | 416.5 | 452.2 | **7.9% faster** |
+| ITF | 423.2 | 449.5 | **5.8% faster** |
+| Codabar | 519.8 | 564.7 | **8.0% faster** |
+| DataBar Exp. | 639.1 | 686.2 | **6.9% faster** |
+| QR Code | 657.4 | 677.0 | **2.9% faster** |
+| UPC-E | 658.7 | 692.1 | **4.8% faster** |
+| MaxiCode | 797.1 | 813.6 | **2.0% faster** |
+| EAN-8 | 852.0 | 892.3 | **4.5% faster** |
+| Code 39 | 1139.0 | 1237.4 | **8.0% faster** |
+| UPC-A | 1543.1 | 1609.0 | **4.1% faster** |
+| EAN-13 | 1568.6 | 1629.4 | **3.7% faster** |
+| Code 128 | 3032.6 | 3232.6 | **6.2% faster** |
+
+#### End to end: `read_barcode()`
+
+| Format | pyrxing (path) | pyrxing (Pillow) | zxing-cpp (Pillow) | Difference (path) | Difference (Pillow) |
+|---|--:|--:|--:|--:|--:|
+| Micro QR | 54.0 | 66.3 | 68.8 | **21.4% faster** | **3.5% faster** |
+| DX Film Edge | 57.1 | 81.2 | 90.2 | **36.7% faster** | **9.9% faster** |
+| Aztec | 57.2 | 70.3 | 75.6 | **24.3% faster** | **7.0% faster** |
+| rMQR | 65.8 | 77.8 | 79.4 | **17.2% faster** | **2.1% faster** |
+| Data Matrix | 69.9 | 130.5 | 166.9 | **58.1% faster** | **21.8% faster** |
+| QR Code | 99.5 | 114.7 | 121.0 | **17.8% faster** | **5.3% faster** |
+| DataBar Ltd. | 107.8 | 131.9 | 144.9 | **25.6% faster** | **8.9% faster** |
+| DataBar | 108.5 | 133.0 | 146.0 | **25.7% faster** | **8.9% faster** |
+| Code 93 | 157.6 | 180.0 | 203.2 | **22.5% faster** | **11.4% faster** |
+| PDF417 | 162.3 | 199.8 | 226.1 | **28.2% faster** | **11.7% faster** |
+| ITF | 162.9 | 216.2 | 261.1 | **37.6% faster** | **17.2% faster** |
+| Codabar | 209.4 | 260.5 | 308.8 | **32.2% faster** | **15.6% faster** |
+| DataBar Exp. | 226.1 | 249.0 | 280.4 | **19.3% faster** | **11.2% faster** |
+| UPC-E | 226.3 | 321.0 | 394.7 | **42.7% faster** | **18.7% faster** |
+| EAN-8 | 355.9 | 492.6 | 614.6 | **42.1% faster** | **19.8% faster** |
+| MaxiCode | 389.0 | 445.8 | 541.0 | **28.1% faster** | **17.6% faster** |
+| EAN-13 | 466.9 | 629.9 | 783.4 | **40.4% faster** | **19.6% faster** |
+| Code 39 | 467.9 | 601.0 | 752.9 | **37.9% faster** | **20.2% faster** |
+| UPC-A | 476.5 | 643.2 | 794.3 | **40.0% faster** | **19.0% faster** |
+| Code 128 | 963.9 | 1228.6 | 1537.5 | **37.3% faster** | **20.1% faster** |
+
+#### End to end: `read_barcodes()`
+
+| Format | pyrxing (path) | pyrxing (Pillow) | zxing-cpp (Pillow) | Difference (path) | Difference (Pillow) |
+|---|--:|--:|--:|--:|--:|
+| DX Film Edge | 154.7 | 180.2 | 189.1 | **18.2% faster** | **4.7% faster** |
+| Micro QR | 185.8 | 199.5 | 204.9 | **9.3% faster** | **2.6% faster** |
+| Aztec | 200.6 | 215.2 | 223.5 | **10.2% faster** | **3.7% faster** |
+| rMQR | 299.8 | 314.1 | 322.1 | **6.9% faster** | **2.5% faster** |
+| DataBar | 304.1 | 329.4 | 348.1 | **12.7% faster** | **5.4% faster** |
+| DataBar Ltd. | 307.3 | 332.7 | 352.0 | **12.7% faster** | **5.5% faster** |
+| Data Matrix | 320.9 | 383.8 | 422.2 | **24.0% faster** | **9.1% faster** |
+| PDF417 | 374.2 | 414.0 | 441.9 | **15.3% faster** | **6.3% faster** |
+| Code 93 | 450.6 | 475.6 | 512.2 | **12.0% faster** | **7.2% faster** |
+| ITF | 454.2 | 509.1 | 565.2 | **19.6% faster** | **9.9% faster** |
+| Codabar | 569.6 | 621.9 | 690.6 | **17.5% faster** | **10.0% faster** |
+| DataBar Exp. | 673.9 | 699.3 | 749.1 | **10.0% faster** | **6.7% faster** |
+| QR Code | 708.8 | 724.8 | 752.4 | **5.8% faster** | **3.7% faster** |
+| UPC-E | 710.4 | 805.6 | 896.1 | **20.7% faster** | **10.1% faster** |
+| EAN-8 | 929.3 | 1067.4 | 1199.1 | **22.5% faster** | **11.0% faster** |
+| MaxiCode | 951.7 | 1026.3 | 1160.7 | **18.0% faster** | **11.6% faster** |
+| Code 39 | 1213.8 | 1351.9 | 1534.5 | **20.9% faster** | **11.9% faster** |
+| UPC-A | 1638.6 | 1814.1 | 1990.9 | **17.7% faster** | **8.9% faster** |
+| EAN-13 | 1660.9 | 1824.9 | 2000.1 | **17.0% faster** | **8.8% faster** |
+| Code 128 | 3169.9 | 3437.7 | 3858.4 | **17.8% faster** | **10.9% faster** |
 
 ### Benchmark Environment
 
-- **OS**: macOS Tahoe 26.5.2 (Apple Silicon)
-- **CPU**: Apple M1 Max
-- **Python**: 3.13.10
-- **Libraries**: pyrxing 0.8.0 (zxing-cpp 0.5.3), zxing-cpp 3.1.1, Pillow 12.3.0
-- **Method**: Median of 100 runs with 20-run warm-up, faster of two runs
+- **OS**: macOS 27.2.1 (Apple Silicon)
+- **CPU**: Apple M5 Max
+- **Python**: 3.15.2
+- **Libraries**: pyrxing 0.9.0 (zxing-cpp crate 0.5.6), zxing-cpp 3.2.2, Pillow 13.0.0
+- **Method**: Median of 200 runs after a 20-run warm-up, with the libraries interleaved in a random order. Every result is checked against the expected barcode first
 
 **Test Images**: Located in [`assets/`](assets/) directory:
 - 1D Barcodes: `test_codabar.png`, `test_code39.png`, `test_code93.png`, `test_code128.png`, `test_ean8.png`, `test_ean13.png`, `test_itf.png`, `test_upc_a.png`, `test_upc_e.png`, `test_data_bar.png`, `test_data_bar_expanded.png`, `test_data_bar_limited.png`

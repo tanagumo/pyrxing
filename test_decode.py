@@ -12,7 +12,7 @@ import pyrxing
 
 
 ASSETS: dict[str, dict[str, str]] = {
-    "assets/test_aztec.png": {"format": "MicroQRCode", "value": "Code Code Data"},
+    "assets/test_aztec.png": {"format": "Aztec", "value": "Aztec_31802"},
     "assets/test_codabar.png": {"format": "Codabar", "value": "A-12656-D"},
     "assets/test_code128.png": {
         "format": "Code128",
@@ -37,8 +37,8 @@ ASSETS: dict[str, dict[str, str]] = {
         "value": "DataMatrix_31802",
     },
     "assets/test_dx_film_edge.png": {
-        "format": "Code128",
-        "value": "DXFilmEdge_6086",
+        "format": "DXFilmEdge",
+        "value": "79-1/11A",
     },
     "assets/test_ean13.png": {"format": "EAN13", "value": "2708639496369"},
     "assets/test_ean8.png": {"format": "EAN8", "value": "07727931"},
@@ -56,7 +56,7 @@ ASSETS: dict[str, dict[str, str]] = {
         "format": "QRCode",
         "value": "https://demo.net/demo/7809",
     },
-    "assets/test_rmqr.png": {"format": "MicroQRCode", "value": "V4GQ68D2"},
+    "assets/test_rmqr.png": {"format": "RMQRCode", "value": "rMQR_31802"},
     "assets/test_upc_a.png": {"format": "EAN13", "value": "0041935974561"},
     "assets/test_upc_e.png": {"format": "UPCE", "value": "0182749000074"},
 }
