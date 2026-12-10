@@ -426,15 +426,18 @@ fn decode<'a>(
     formats: &[BarcodeFormat],
     multi: bool,
 ) -> Result<Vec<Barcode>> {
-    let mut read_barcodes = if formats.is_empty() {
-        zxingcpp::read().formats(&[ZxBarcodeFormat::All])
-    } else {
+    let mut read_barcodes = zxingcpp::read();
+
+    // Without a filter the formats are left unset, which means every format.
+    // `ZxBarcodeFormat::All` would count as a single requested format instead, and
+    // zxing-cpp relaxes its checks against misreading an ITF symbol in that case.
+    if !formats.is_empty() {
         let zx_formats = formats
             .iter()
             .map(|f| ZxBarcodeFormat::from(*f))
             .collect::<Vec<_>>();
-        zxingcpp::read().formats(zx_formats.as_slice())
-    };
+        read_barcodes.set_formats(zx_formats);
+    }
 
     if !multi {
         read_barcodes.set_max_number_of_symbols(1);
@@ -757,6 +760,27 @@ mod tests {
             ],
             12,
         )
+    }
+
+    #[test]
+    fn test_decode_reads_a_short_itf_symbol_only_when_asked_for_itf() {
+        // zxing-cpp accepts an ITF symbol this short only if ITF is the one format
+        // it looks for. Elsewhere it is more likely a misread of another barcode.
+        let (pixels, width, height) = render(BarcodeFormat::ITF, "12");
+
+        let unfiltered = decode_multiple(gray_image(&pixels[..], width, height), &[]);
+        assert_eq!(unfiltered.unwrap().len(), 0);
+
+        let itf = decode_multiple(
+            gray_image(&pixels[..], width, height),
+            &[BarcodeFormat::ITF],
+        );
+        let texts = itf
+            .unwrap()
+            .iter()
+            .map(|r| r.text().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(texts, ["12"]);
     }
 
     #[test]
