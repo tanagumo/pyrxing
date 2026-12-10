@@ -313,6 +313,7 @@ fn pyrxing(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<DecodeResult>()?;
     m.add_function(wrap_pyfunction!(read_barcode, m)?)?;
     m.add_function(wrap_pyfunction!(read_barcodes, m)?)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }
 

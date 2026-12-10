@@ -2,6 +2,9 @@ import os
 from typing import Any, Literal, Protocol
 
 
+__version__: str
+
+
 BarcodeFormat = Literal[
     "Aztec",
     "AztecCode",
